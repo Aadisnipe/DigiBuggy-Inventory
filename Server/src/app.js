@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
@@ -78,6 +79,13 @@ if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
 app.use(compression());
+//Serving the built React app (Client/dist) so client and API run on one domain
+const clientDist = path.join(__dirname, "../../Client/dist");
+app.use(express.static(clientDist));
+//Any non-API page (e.g. a refresh on /gpu) gets index.html so React can handle the route
+app.get(/^\/(?!api).*/, (req, res) => {
+  res.sendFile(path.join(clientDist, "index.html"));
+});
 app.get("/api/v1/health", (req, res) => {
   res.json({
     success: true,
