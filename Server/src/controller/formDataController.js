@@ -1,40 +1,26 @@
 const fs = require("fs");
+const path = require("path");
 
 const brands = JSON.parse(
-  fs.readFileSync(
-    "/Users/dev/Code_files/Projects/Product_Operations_Manager/Server/utils/uniqueBrand.json",
-  ),
-  "utf-8",
+  fs.readFileSync(path.join(__dirname, "../../utils/uniqueBrand.json"), "utf-8"),
 );
 const chipesets = JSON.parse(
-  fs.readFileSync(
-    "/Users/dev/Code_files/Projects/Product_Operations_Manager/Server/utils/uniqueChipSet.json",
-  ),
+  fs.readFileSync(path.join(__dirname, "../../utils/uniqueChipSet.json"), "utf-8"),
 );
 const memory_types = JSON.parse(
-  fs.readFileSync(
-    "/Users/dev/Code_files/Projects/Product_Operations_Manager/Server/utils/uniqueMemType.json",
-  ),
+  fs.readFileSync(path.join(__dirname, "../../utils/uniqueMemType.json"), "utf-8"),
 );
 const memory_sizes = JSON.parse(
-  fs.readFileSync(
-    "/Users/dev/Code_files/Projects/Product_Operations_Manager/Server/utils/uniqueMemSize.json",
-  ),
+  fs.readFileSync(path.join(__dirname, "../../utils/uniqueMemSize.json"), "utf-8"),
 );
 const editions = JSON.parse(
-  fs.readFileSync(
-    "/Users/dev/Code_files/Projects/Product_Operations_Manager/Server/utils/uniqueEdition.json",
-  ),
+  fs.readFileSync(path.join(__dirname, "../../utils/uniqueEdition.json"), "utf-8"),
 );
 const ramTypes = JSON.parse(
-  fs.readFileSync(
-    "/Users/dev/Code_files/Projects/Product_Operations_Manager/Server/utils/ramType.json",
-  ),
+  fs.readFileSync(path.join(__dirname, "../../utils/ramType.json"), "utf-8"),
 );
 const sockets = JSON.parse(
-  fs.readFileSync(
-    "/Users/dev/Code_files/Projects/Product_Operations_Manager/Server/utils/socket.json",
-  ),
+  fs.readFileSync(path.join(__dirname, "../../utils/socket.json"), "utf-8"),
 );
 // send all brands
 exports.getAllFormData = async (req, res) => {
