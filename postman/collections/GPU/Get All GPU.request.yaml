@@ -1,0 +1,5 @@
+$kind: http-request
+description: Fetch All the GPU
+method: GET
+url: "{{base_url}}/api/v1/gpu"
+order: 2000

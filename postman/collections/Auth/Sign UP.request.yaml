@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/users/signup"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "name": "test user",
+      "email": "you@example.com",
+      "password": "atleast8chars",
+      "passwordConfirm": "atleast8chars"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer token}}"
+order: 1000

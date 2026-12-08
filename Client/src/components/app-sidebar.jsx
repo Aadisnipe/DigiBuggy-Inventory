@@ -1,0 +1,69 @@
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, Plug2 } from "lucide-react";
+import { MonitorPc } from "@/components/icons/monitor-pc";
+import { AdminLoginDialog } from "@/components/auth/AdminLoginDialog";
+
+import logo from "../assets/logo.svg";
+
+const categories = [
+  { id: "gpu", label: "Graphics Cards", Icon: Gpu },
+  { id: "ram", label: "RAM", Icon: MemoryStick },
+  { id: "storage", label: "Storage", Icon: HardDrive },
+  { id: "motherboard", label: "Motherboard", Icon: CircuitBoard },
+  { id: "processor", label: "Processor", Icon: Cpu },
+  { id: "psu", label: "PSU", Icon: Plug2 },
+  { id: "cooler", label: "Cooler", Icon: Fan },
+  { id: "cabinet", label: "Cabinet", Icon: MonitorPc },
+];
+
+export function AppSidebar({ activeCategory, onCategoryChange, isAdmin, onLoginSuccess, onLogoutSuccess }) {
+  return (
+    <Sidebar>
+      {/* header */}
+      <SidebarHeader>
+        <div className="flex gap-4 items-center mt-2 px-3">
+          <img src={logo} alt="logo" width={50} />
+          <span className="text-lg">Digibuggy</span>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Components</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {categories.map(({ id, label, Icon }) => (
+                <SidebarMenuItem key={id}>
+                  <SidebarMenuButton
+                    isActive={activeCategory === id}
+                    onClick={() => onCategoryChange(id)}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="border-t">
+        <AdminLoginDialog
+          isAdmin={isAdmin}
+          onLoginSuccess={onLoginSuccess}
+          onLogoutSuccess={onLogoutSuccess}
+        />
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

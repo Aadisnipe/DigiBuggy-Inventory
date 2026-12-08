@@ -1,0 +1,17 @@
+[
+  { "socketName": "FCLGA1700", "socket_id": 1 },
+  { "socketName": "AM4", "socket_id": 2 },
+  { "socketName": "AM5", "socket_id": 3 },
+  { "socketName": "FCLGA1200", "socket_id": 4 },
+  { "socketName": "sWRX8", "socket_id": 5 },
+  { "socketName": "TRX50", "socket_id": 6 },
+  { "socketName": "sTR5", "socket_id": 7 },
+  { "socketName": "X299", "socket_id": 8 },
+  { "socketName": "FCLGA1851", "socket_id": 9 },
+  { "socketName": "SP5 (LGA 6096)", "socket_id": 18 },
+  { "socketName": "NAS", "socket_id": 21 },
+  { "socketName": "LGA1200", "socket_id": 22 },
+  { "socketName": "LGA1700", "socket_id": 23 },
+  { "socketName": "LGA1151", "socket_id": 24 },
+  { "socketName": "LGA1851", "socket_id": 25 }
+]

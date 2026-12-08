@@ -1,0 +1,231 @@
+const mongoose = require("mongoose");
+const Component = require("../models/componentModel");
+const AppError = require("../../utils/AppError");
+const PriceScraper = require("../../utils/PriceScraper");
+const catchAsync = require("../../utils/catchAsync");
+const digibuggy = require("../../utils/digibuggyHuman/DigiBuggy");
+const COOLDOWN_MS = process.env.COOLDOWN_MS;
+
+function addMargin(price) {
+  const amount = Number(price);
+
+  if (!Number.isFinite(amount)) {
+    throw new AppError("Invalid scraped price", 400);
+  }
+
+  return Math.round(amount * 1.02);
+}
+
+exports.updatePrice = catchAsync(async (req, res, next) => {
+  let comp = req.component; // loaded (and 404-checked) by priceUpdateCooldown
+  if (!comp.urls?.length && ["avs", "digibuggy"].includes(comp.source)) {
+    comp.needReview = true;
+    await comp.save();
+    return next(
+      new AppError(
+        "No Url Present For this Product Add Url To update its Price",
+        400,
+      ),
+    );
+  }
+  // we will use the for loop , and find every
+  const sitePriceMap = new Map();
+  for (const url of comp.urls || []) {
+    const siteName = url.get("siteName");
+    const link = url.get("link");
+    const scraper = new PriceScraper(siteName, link);
+    const scraped = await scraper.scrape();
+    url.scraped = scraped; // this will add the scraped in the comp.urls
+    sitePriceMap.set(siteName, scraped);
+  }
+
+  // Priority: MD Computers > Vishal Peripherals
+  const selectedPrice = ["mdcomputers", "vishalperipherals"]
+    .map((site) => sitePriceMap.get(site))
+    .find((price) => price?.inStock);
+
+  // Prepare new prices
+  const newCost = selectedPrice
+    ? {
+        mrp_price: addMargin(selectedPrice.mrp_price),
+        sale_price: addMargin(selectedPrice.sale_price),
+      }
+    : {};
+  // check if sale price is not lower than cost price for avs and digi product
+  if (["avs", "digibuggy"].includes(comp.source)) {
+    comp.needReview = !selectedPrice;
+
+    if (selectedPrice && newCost.sale_price < comp.cost_price) {
+      comp.needReview = true;
+    }
+  }
+
+  if (selectedPrice) {
+    const lastUpdate = comp.priceUpdatedByLink;
+    if (
+      !lastUpdate ||
+      Date.now() - lastUpdate.getTime() >= Number(COOLDOWN_MS) * 12
+    ) {
+      comp.priceRecord.push(newCost.sale_price);
+      if (comp.priceRecord.length > 90) {
+        comp.priceRecord.shift();
+      }
+    }
+  }
+  const session = await mongoose.startSession();
+  try {
+    session.startTransaction();
+    // i am updating priceUpdatedByLink when i am updating by link
+    //even if the all sources listed it out of stock
+    comp.set({ priceUpdatedByLink: new Date() });
+    if (selectedPrice) {
+      comp.set({
+        ...newCost,
+      });
+    }
+
+    comp = await comp.save({ session });
+    if (selectedPrice) {
+      await digibuggy.priceUpdateComp(
+        comp.category,
+        comp.unique_id,
+        newCost.mrp_price,
+        newCost.sale_price,
+      );
+    }
+    try {
+      await session.commitTransaction();
+    } catch (err) {
+      console.error(`ORPHAN on DigiBuggy, unique_id=${comp.unique_id}`, err);
+      throw new AppError(
+        "Product Price was Updated on DigiBuggy but failed to save locally. Needs manual sync.",
+        500,
+      );
+    }
+  } catch (err) {
+    if (session.inTransaction()) await session.abortTransaction();
+    throw err;
+  } finally {
+    await session.endSession();
+  }
+  res.status(200).json({
+    status: "success",
+    message: "updated",
+    data: {
+      data: comp,
+    },
+  });
+});
+
+exports.updateStock = catchAsync(async (req, res, next) => {
+  let comp = req.component;
+  const session = await mongoose.startSession();
+  try {
+    session.startTransaction();
+    comp.set(req.body);
+    comp = await comp.save({ session });
+    await digibuggy.outOfStock(comp.category, comp.unique_id);
+    try {
+      await session.commitTransaction();
+    } catch (err) {
+      console.error(`ORPHAN on DigiBuggy, unique_id=${comp.unique_id}`, err);
+      throw new AppError(
+        "Product Stock was Updated on DigiBuggy but failed to save locally. Needs manual sync.",
+        500,
+      );
+    }
+  } catch (err) {
+    if (session.inTransaction()) await session.abortTransaction();
+    throw err;
+  } finally {
+    await session.endSession();
+  }
+  res.status(200).json({
+    status: "success",
+    message: "updated",
+  });
+});
+
+exports.createPage = catchAsync(async (req, res, next) => {
+  let comp = req.component;
+  if (
+    !Object.hasOwn(req.body, "cost_price") ||
+    !Object.hasOwn(req.body, "source")
+  ) {
+    return next(new AppError("source and cost price are required", 400));
+  }
+  const session = await mongoose.startSession();
+  try {
+    session.startTransaction();
+    const link = await digibuggy.createPage(comp.category, comp.unique_id);
+    comp.set({
+      ...req.body,
+      ...link,
+      isWebsitePage: true,
+    });
+    comp = await comp.save({ session });
+    try {
+      await session.commitTransaction();
+    } catch (err) {
+      console.error(`ORPHAN on DigiBuggy, unique_id=${comp.unique_id}`, err);
+      throw new AppError(
+        "Product Page was Created on DigiBuggy but failed to save locally. Needs manual sync.",
+        500,
+      );
+    }
+  } catch (err) {
+    if (session.inTransaction()) await session.abortTransaction();
+    throw err;
+  } finally {
+    await session.endSession();
+  }
+  res.status(200).json({
+    status: "success",
+    message: "updated",
+  });
+});
+
+exports.deleteProduct = catchAsync(async (req, res, next) => {
+  const comp = await Component.findById(req.params.id);
+  if (!comp) {
+    return next(new AppError("No Component Found", 404));
+  }
+  const session = await mongoose.startSession();
+  try {
+    session.startTransaction();
+    await digibuggy.deleteComp(comp.category, comp.unique_id);
+    await Component.findByIdAndDelete(req.params.id, { session });
+    try {
+      await session.commitTransaction();
+    } catch (err) {
+      console.error(`Deleted on DigiBuggy, unique_id=${comp.unique_id}`, err);
+      throw new AppError(
+        "Product was Deleted on DigiBuggy but failed to delete locally. Needs manual sync.",
+        500,
+      );
+    }
+  } catch (err) {
+    if (session.inTransaction()) await session.abortTransaction();
+    throw err;
+  } finally {
+    await session.endSession();
+  }
+  res.status(204).json({
+    status: "success",
+    message: "Deleted",
+  });
+});
+
+exports.reviewProduct = catchAsync(async (req, res, next) => {
+  const comp = await Component.findById(req.params.id);
+  if (!comp) {
+    return next(new AppError("No Component Found", 404));
+  }
+  const { needReview } = req.body;
+  comp.set({ needReview });
+  await comp.save();
+  res.status(200).json({
+    status: "success",
+    message: "Reviewed",
+  });
+});

@@ -1,0 +1,17 @@
+[
+  {
+    "edition": "oc"
+  },
+  {
+    "edition": "lhr"
+  },
+  {
+    "edition": "lhr + oc"
+  },
+  {
+    "edition": "standard"
+  },
+  {
+    "edition": "oc plus"
+  }
+]

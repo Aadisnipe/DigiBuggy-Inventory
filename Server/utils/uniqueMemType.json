@@ -1,0 +1,23 @@
+[
+  {
+    "memory_type": "GDDR7"
+  },
+  {
+    "memory_type": "GDDR4"
+  },
+  {
+    "memory_type": "GDDR5"
+  },
+  {
+    "memory_type": "DDR5"
+  },
+  {
+    "memory_type": "GDDR3"
+  },
+  {
+    "memory_type": "DDR3"
+  },
+  {
+    "memory_type": "GDDR6"
+  }
+]

@@ -1,0 +1,348 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BadgeCheck, ChevronDown, SlidersHorizontal, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+
+const ADMIN_ONLY_FILTER_KEYS = new Set(["isWebsitePage", "needReview"]);
+
+function hasFilterValue(value) {
+  return Array.isArray(value)
+    ? value.length > 0
+    : value !== "" && value != null;
+}
+
+function countFilters(filters) {
+  return Object.values(filters).filter(hasFilterValue).length;
+}
+
+export function InventoryFilterPanel({
+  productLabel,
+  groups,
+  filters,
+  canManage = false,
+  onApply,
+  costPriceVisible = true,
+  onCostPriceVisibilityChange,
+  reviewCount,
+  onShowReviews,
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [draft, setDraft] = useState(filters);
+  const rootRef = useRef(null);
+  const visibleGroups = useMemo(
+    () => canManage
+      ? groups
+      : groups
+          .map((group) => ({
+            ...group,
+            fields: group.fields.filter((field) => !ADMIN_ONLY_FILTER_KEYS.has(field.key)),
+          }))
+          .filter((group) => group.fields.length > 0),
+    [canManage, groups],
+  );
+  const visibleFilterKeys = useMemo(
+    () => new Set(visibleGroups.flatMap((group) => group.fields.map((field) => field.key))),
+    [visibleGroups],
+  );
+  const visibleFilters = useMemo(
+    () => Object.fromEntries(Object.entries(filters).filter(([key]) => visibleFilterKeys.has(key))),
+    [filters, visibleFilterKeys],
+  );
+  const visibleDraft = useMemo(
+    () => Object.fromEntries(Object.entries(draft).filter(([key]) => visibleFilterKeys.has(key))),
+    [draft, visibleFilterKeys],
+  );
+  const activeCount = countFilters(visibleFilters);
+  const draftCount = countFilters(visibleDraft);
+
+  useEffect(() => {
+    if (canManage) return;
+
+    const nextFilters = Object.fromEntries(
+      Object.entries(filters).filter(([key]) => !ADMIN_ONLY_FILTER_KEYS.has(key)),
+    );
+    if (Object.keys(nextFilters).length !== Object.keys(filters).length) {
+      onApply(nextFilters);
+    }
+  }, [canManage, filters, onApply]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    function closeOnOutsideClick(event) {
+      if (!rootRef.current?.contains(event.target)) setIsOpen(false);
+    }
+
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isOpen]);
+
+  const appliedSummary = useMemo(() => {
+    const selected = visibleGroups.flatMap((group) =>
+      group.fields.flatMap((field) => {
+        const value = visibleFilters[field.key];
+        if (!hasFilterValue(value)) return [];
+        const selectedValues = Array.isArray(value) ? value : [value];
+        const labels = selectedValues.map(
+          (selectedValue) =>
+            field.options.find((item) => item.value === selectedValue)?.label ?? selectedValue,
+        );
+        return [`${field.label}: ${labels.join(", ")}`];
+      }),
+    );
+
+    return selected;
+  }, [visibleFilters, visibleGroups]);
+
+  function updateDraft(key, value) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function toggleDraftOption(key, optionValue) {
+    setDraft((current) => {
+      const selected = Array.isArray(current[key]) ? current[key] : [];
+      const next = selected.includes(optionValue)
+        ? selected.filter((value) => value !== optionValue)
+        : [...selected, optionValue];
+      return { ...current, [key]: next };
+    });
+  }
+
+  function clearFilters() {
+    setDraft({});
+    onApply({});
+    setIsOpen(false);
+  }
+
+  function applyFilters() {
+    onApply(
+      Object.fromEntries(
+        Object.entries(visibleDraft).filter(([, value]) => value !== "" && value != null),
+      ),
+    );
+    setIsOpen(false);
+  }
+
+  return (
+    <div
+      ref={rootRef}
+      className={`relative min-w-0 flex-1 ${isOpen ? "z-50" : ""}`}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant={isOpen ? "secondary" : "outline"}
+          aria-expanded={isOpen}
+          aria-controls="inventory-filter-panel"
+          onClick={() => {
+            if (!isOpen) setDraft(visibleFilters);
+            setIsOpen((open) => !open);
+          }}
+          className="rounded-full"
+        >
+          <SlidersHorizontal aria-hidden="true" />
+          Filters
+          {activeCount > 0 && (
+            <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary">
+              {activeCount}
+            </span>
+          )}
+          <ChevronDown
+            className={`size-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </Button>
+
+        {activeCount > 0 && (
+          <>
+            <span className="text-sm text-muted-foreground">
+              {activeCount} {activeCount === 1 ? "filter" : "filters"} applied
+            </span>
+            <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+              <X aria-hidden="true" />
+              Clear all
+            </Button>
+          </>
+        )}
+
+        {onShowReviews && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setIsOpen(false);
+              onShowReviews();
+            }}
+            disabled={reviewCount === 0}
+            className="rounded-full"
+          >
+            <BadgeCheck aria-hidden="true" />
+            Needs review
+            <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">
+              {reviewCount}
+            </span>
+          </Button>
+        )}
+      </div>
+
+      {activeCount > 0 && !isOpen && (
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-label="Applied filters">
+          {appliedSummary.slice(0, 4).map((summary) => (
+            <span key={summary} className="whitespace-nowrap">{summary}</span>
+          ))}
+          {appliedSummary.length > 4 && (
+            <span>+{appliedSummary.length - 4} more</span>
+          )}
+        </div>
+      )}
+
+      {isOpen && (
+        <section
+          id="inventory-filter-panel"
+          aria-label={`Filter ${productLabel}`}
+          className="absolute left-0 top-full z-50 mt-2 max-h-[calc(100dvh-8rem)] w-[min(48rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border bg-card shadow-xl"
+        >
+          <header className="flex flex-wrap items-start justify-between gap-3 border-b px-4 sm:px-5 py-4">
+            <div>
+              <h3 className="text-sm font-semibold">Filter {productLabel}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Combine product details and inventory status to narrow the list.
+              </p>
+            </div>
+            {draftCount > 0 && (
+              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+                <X aria-hidden="true" />
+                Reset
+              </Button>
+            )}
+          </header>
+
+          <div className="grid gap-4 p-4 md:grid-cols-2">
+            {visibleGroups.map((group) => (
+              <fieldset key={group.title} className="min-w-0 rounded-xl border bg-background/60 p-4">
+                <legend className="sr-only">{group.title}</legend>
+                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {group.title}
+                </h4>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {group.fields.map((field) => (
+                    <div
+                      key={field.key}
+                      className={`min-w-0 space-y-1.5 ${field.fullWidth ? "sm:col-span-2" : ""}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="block text-xs font-medium">{field.label}</span>
+                        {field.multiple && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] text-muted-foreground">
+                              {Array.isArray(draft[field.key]) && draft[field.key].length > 0
+                                ? `${draft[field.key].length} selected`
+                                : "Any source"}
+                            </span>
+                            {Array.isArray(draft[field.key]) && draft[field.key].length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => updateDraft(field.key, [])}
+                                className="text-[11px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                              >
+                                Clear
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      {field.multiple ? (
+                        <div
+                          role="group"
+                          aria-label={field.label}
+                          className="flex flex-wrap gap-1.5"
+                        >
+                          {field.options.map((option) => {
+                            const selected = Array.isArray(draft[field.key])
+                              ? draft[field.key]
+                              : [];
+                            const isSelected = selected.includes(option.value);
+                            return (
+                              <button
+                                type="button"
+                                key={option.value}
+                                aria-pressed={isSelected}
+                                onClick={() => toggleDraftOption(field.key, option.value)}
+                                className={`inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
+                                  isSelected
+                                    ? "border-primary/30 bg-primary/10 text-primary"
+                                    : "border-input bg-background text-foreground hover:bg-muted/60"
+                                }`}
+                              >
+                                <span>{option.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <span className="relative block">
+                          <select
+                            value={draft[field.key] ?? ""}
+                            onChange={(event) => updateDraft(field.key, event.target.value)}
+                            className="h-9 w-full appearance-none rounded-lg border border-input bg-background px-3 pr-8 text-sm outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring/50"
+                          >
+                            <option value="">{field.emptyLabel ?? `Any ${field.label.toLowerCase()}`}</option>
+                            {field.options.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+
+          {onCostPriceVisibilityChange && (
+            <fieldset className="border-t px-4 py-3 sm:px-5">
+              <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Visible columns
+              </legend>
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={costPriceVisible}
+                  onChange={(event) => onCostPriceVisibilityChange(event.target.checked)}
+                  className="size-4 rounded border-input accent-primary"
+                />
+                Show cost price
+              </label>
+            </fieldset>
+          )}
+
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-4 sm:px-5 py-3">
+            <p className="text-xs text-muted-foreground">
+              {draftCount > 0 ? `${draftCount} selected ${draftCount === 1 ? "filter" : "filters"}` : "No filters selected"}
+            </p>
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="button" onClick={applyFilters}>
+                Apply filters
+              </Button>
+            </div>
+          </footer>
+        </section>
+      )}
+    </div>
+  );
+}

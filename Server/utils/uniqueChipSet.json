@@ -1,0 +1,281 @@
+[
+  {
+    "chip": "RTX 4080"
+  },
+  {
+    "chip": "RTX 5070"
+  },
+  {
+    "chip": "RTX A4000"
+  },
+  {
+    "chip": "GT 1030"
+  },
+  {
+    "chip": "radeon RX7600"
+  },
+  {
+    "chip": "RTX 6000"
+  },
+  {
+    "chip": "radeon RX 7700 XT"
+  },
+  {
+    "chip": "RTX A5500"
+  },
+  {
+    "chip": "RTX 5060 TI"
+  },
+  {
+    "chip": "RTX PRO 5000"
+  },
+  {
+    "chip": "radeon RX 550"
+  },
+  {
+    "chip": "RTX 4000"
+  },
+  {
+    "chip": "NVS510"
+  },
+  {
+    "chip": "ARC B580"
+  },
+  {
+    "chip": "ARC 750"
+  },
+  {
+    "chip": "ARC 380"
+  },
+  {
+    "chip": "RTX PRO 4000"
+  },
+  {
+    "chip": "radeon RX 9060 XT"
+  },
+  {
+    "chip": "radeon RX 7800 XT"
+  },
+  {
+    "chip": "radeon RX 6800 XT"
+  },
+  {
+    "chip": "RTX 2000"
+  },
+  {
+    "chip": "radeon RX 5500 XT"
+  },
+  {
+    "chip": "GTX 1650"
+  },
+  {
+    "chip": "radeon RX 570"
+  },
+  {
+    "chip": "radeon RX6750 XT"
+  },
+  {
+    "chip": "radeon RX 7900 XTX"
+  },
+  {
+    "chip": "RTX 4070 TI"
+  },
+  {
+    "chip": "RTX 4070"
+  },
+  {
+    "chip": "RTX PRO 6000"
+  },
+  {
+    "chip": "QUADRO T1000"
+  },
+  {
+    "chip": "GT 730"
+  },
+  {
+    "chip": "radeon RX 6600"
+  },
+  {
+    "chip": "RTX A1000"
+  },
+  {
+    "chip": "ARC 770"
+  },
+  {
+    "chip": "RTX A2000"
+  },
+  {
+    "chip": "RTX 3050"
+  },
+  {
+    "chip": "radeon RX 6750 XT"
+  },
+  {
+    "chip": "RTX 5070 TI"
+  },
+  {
+    "chip": "radeon RX 5600 XT"
+  },
+  {
+    "chip": "radeon RX 7600"
+  },
+  {
+    "chip": "RTX 5060"
+  },
+  {
+    "chip": "RTX 4070 SUPER"
+  },
+  {
+    "chip": "radeon RX560"
+  },
+  {
+    "chip": "radeon RX6500"
+  },
+  {
+    "chip": "ARC B570"
+  },
+  {
+    "chip": "ARC PRO B60"
+  },
+  {
+    "chip": "radeon RX 580"
+  },
+  {
+    "chip": "RTX 3060"
+  },
+  {
+    "chip": "radeon RX6700 XT"
+  },
+  {
+    "chip": "RTX 4090"
+  },
+  {
+    "chip": "radeon RX 7600 XT"
+  },
+  {
+    "chip": "radeon RX550"
+  },
+  {
+    "chip": "radeon RX6500 XT"
+  },
+  {
+    "chip": "RTX A4500"
+  },
+  {
+    "chip": "RTX 5090"
+  },
+  {
+    "chip": "RTX 4060 TI"
+  },
+  {
+    "chip": "radeon RX 9070 GRE"
+  },
+  {
+    "chip": "RTX 5080"
+  },
+  {
+    "chip": "QUADRO T400"
+  },
+  {
+    "chip": "radeon RX7700 XT"
+  },
+  {
+    "chip": "QUADRO T600"
+  },
+  {
+    "chip": "radeon RX580"
+  },
+  {
+    "chip": "radeon RX7900 XTX"
+  },
+  {
+    "chip": "radeon RX7900 GRE"
+  },
+  {
+    "chip": "RTX 4500"
+  },
+  {
+    "chip": "radeon RX 6700 XT"
+  },
+  {
+    "chip": "RTX 6000 PRO"
+  },
+  {
+    "chip": "radeon RX 7900 GRE"
+  },
+  {
+    "chip": "GTX 1660 SUPER"
+  },
+  {
+    "chip": "radeon RX 9070"
+  },
+  {
+    "chip": "RTX 5000"
+  },
+  {
+    "chip": "RTX A400"
+  },
+  {
+    "chip": "RTX 4060"
+  },
+  {
+    "chip": "radeon RX 6500 XT"
+  },
+  {
+    "chip": "radeon RX7800 XT"
+  },
+  {
+    "chip": "radeon RX6650 XT"
+  },
+  {
+    "chip": "radeon RX 7900 XT"
+  },
+  {
+    "chip": "radeon RX 9070 XT"
+  },
+  {
+    "chip": "radeon RX7600 XT"
+  },
+  {
+    "chip": "RTX A5000"
+  },
+  {
+    "chip": "radeon RX7900 XT"
+  },
+  {
+    "chip": "radeon RX 6400"
+  },
+  {
+    "chip": "radeon RX570"
+  },
+  {
+    "chip": "radeon RX 9050"
+  },
+  {
+    "chip": "radeon RX6600"
+  },
+  {
+    "chip": "radeon RX 6600 XT"
+  },
+  {
+    "chip": "Radeon AI PRO R9700"
+  },
+  {
+    "chip": "radeon RX 5700 XT"
+  },
+  {
+    "chip": "RTX 4080 SUPER"
+  },
+  {
+    "chip": "ARC A380"
+  },
+  {
+    "chip": "RTX 5050"
+  },
+  {
+    "chip": "GT 710"
+  },
+  {
+    "chip": "RTX A6000"
+  }
+]
